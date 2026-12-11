@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import tempfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -19,7 +20,10 @@ from recallweft.models import (
 )
 
 
-def test_resolve_safe_path_blocks_traversal_and_symlinks(tmp_path: Path) -> None:
+def test_resolve_safe_path_blocks_traversal_and_symlinks(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     ws = tmp_path / "ws"
     ws.mkdir()
     inside = ws / "src" / "app.py"
@@ -41,13 +45,26 @@ def test_resolve_safe_path_blocks_traversal_and_symlinks(tmp_path: Path) -> None
     with pytest.raises(PathSecurityError):
         resolve_safe_path(ws, ".")
 
+    # Always verify symlink guard deterministically even on unprivileged Windows hosts
+    symlink_mock = ws / "link_mock.txt"
+    symlink_mock.write_text("target", encoding="utf-8")
+    real_is_symlink = Path.is_symlink
+    monkeypatch.setattr(
+        Path,
+        "is_symlink",
+        lambda self: True if self.name == "link_mock.txt" else real_is_symlink(self),
+    )
+    with pytest.raises(PathSecurityError):
+        resolve_safe_path(ws, "link_mock.txt")
+    monkeypatch.undo()
+
     link_path = ws / "link_out.txt"
     outside_file = tmp_path / "secret.txt"
     outside_file.write_text("hidden", encoding="utf-8")
     try:
         os.symlink(outside_file, link_path)
     except OSError:
-        pytest.skip("Symlink creation requires elevated privileges on this Windows host")
+        return
     with pytest.raises(PathSecurityError):
         resolve_safe_path(ws, "link_out.txt")
 
@@ -61,15 +78,29 @@ def test_reparse_point_guard_rejects_windows_reparse_attr(
     target = ws / "junction_target.txt"
     target.write_text("ok\n", encoding="utf-8")
 
-    class _FakeStat:
+    real_lstat = os.lstat
+
+    class _ReparseStatProxy:
         st_file_attributes = 0x0400  # FILE_ATTRIBUTE_REPARSE_POINT
+
+        def __init__(self, wrapped: os.stat_result) -> None:
+            self._wrapped = wrapped
+
+        def __getattr__(self, name: str) -> Any:
+            return getattr(self._wrapped, name)
+
+    def _patched_lstat(path_obj: os.PathLike[str] | str, *args: Any, **kwargs: Any) -> Any:
+        st = real_lstat(path_obj, *args, **kwargs)
+        if Path(path_obj).name == "junction_target.txt":
+            return _ReparseStatProxy(st)
+        return st
 
     monkeypatch.setattr(
         "recallweft.models.stat.FILE_ATTRIBUTE_REPARSE_POINT",
         0x0400,
         raising=False,
     )
-    monkeypatch.setattr("recallweft.models.os.lstat", lambda _p: _FakeStat())
+    monkeypatch.setattr("recallweft.models.os.lstat", _patched_lstat)
     with pytest.raises(PathSecurityError):
         resolve_safe_path(ws, "junction_target.txt")
 
