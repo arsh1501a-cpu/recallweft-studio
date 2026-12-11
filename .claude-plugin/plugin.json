@@ -1,0 +1,17 @@
+{
+  "name": "recallweft-studio",
+  "version": "0.1.0",
+  "description": "Portable AI memory graph, ghost-memory PII/secret auditor, SHA-256 staleness tracker, cross-chat migration compiler, and compaction-proof PreCompact/SessionStart handoff suite.",
+  "author": {
+    "name": "RecallWeft Contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "mcp",
+    "handoff",
+    "compaction",
+    "privacy",
+    "migration"
+  ]
+}

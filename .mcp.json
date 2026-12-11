@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "recallweft": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/launch_python.mjs",
+        "-m",
+        "recallweft.mcp_server"
+      ]
+    }
+  }
+}

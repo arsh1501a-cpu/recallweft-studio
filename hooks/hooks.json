@@ -1,0 +1,27 @@
+{
+  "description": "RecallWeft compaction-proof handoff and workspace memory anchor hooks",
+  "hooks": {
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/launch_python.mjs\" -m recallweft.hook_cli --event PreCompact",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/launch_python.mjs\" -m recallweft.hook_cli --event SessionStart",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

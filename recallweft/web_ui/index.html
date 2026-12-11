@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RecallWeft Studio — Portable AI Memory Graph &amp; Handoff Workbench</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="6" r="2.5"></circle>
+              <circle cx="18" cy="6" r="2.5"></circle>
+              <circle cx="12" cy="18" r="2.5"></circle>
+              <path d="M8.2 7.4L15.8 7.4"></path>
+              <path d="M7.2 8.2L10.8 15.8"></path>
+              <path d="M16.8 8.2L13.2 15.8"></path>
+            </svg>
+          </span>
+          <span class="brand-name">RecallWeft Studio</span>
+        </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Workbench Views">
+          <button
+            type="button"
+            role="tab"
+            id="tab-graph"
+            class="nav-tab is-active"
+            aria-selected="true"
+            data-view-target="graph"
+          >
+            Memory Graph Explorer
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-ghosts"
+            class="nav-tab"
+            aria-selected="false"
+            data-view-target="ghosts"
+          >
+            Ghost-Memory Quarantine
+            <span id="tab-ghosts-badge" class="tab-badge">5</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-handoff"
+            class="nav-tab"
+            aria-selected="false"
+            data-view-target="handoff"
+          >
+            PreCompact Handoff Studio
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-migrate"
+            class="nav-tab"
+            aria-selected="false"
+            data-view-target="migrate"
+          >
+            Cross-Chat Migration Mapper
+          </button>
+        </nav>
+
+        <div class="topbar-right">
+          <span id="mode-pill" class="mode-pill is-offline">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span id="mode-pill-label">Offline Demo</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="workbench">
+      <section class="hero-bar">
+        <div class="hero-title-group">
+          <div class="hero-title-row">
+            <h1 class="hero-title">RecallWeft Studio</h1>
+            <span id="app-version-chip" class="mono-chip">v0.1.0</span>
+          </div>
+          <p class="hero-subtitle">
+            Portable AI Memory Graph, Ghost-Memory Auditor &amp; Compaction Handoff Suite
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" id="btn-export-graph" class="btn btn-secondary">
+            Export Graph
+          </button>
+          <button type="button" id="btn-reindex-anchors" class="btn btn-primary">
+            Re-Index Anchors
+          </button>
+        </div>
+      </section>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <section class="kpi-grid" aria-label="Workbench Metrics">
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Indexed Memories</span>
+            <svg class="kpi-icon kpi-icon-cyan" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+              <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"></path>
+              <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"></path>
+            </svg>
+          </div>
+          <div class="kpi-body">
+            <strong id="kpi-indexed-count" class="kpi-value">7</strong>
+            <span id="kpi-indexed-delta" class="badge badge-fresh">5 project · 2 global</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Quarantined Ghosts</span>
+            <svg class="kpi-icon kpi-icon-rose" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 3L2 20h20L12 3z"></path>
+              <path d="M12 10v4"></path>
+              <circle cx="12" cy="17" r="0.8"></circle>
+            </svg>
+          </div>
+          <div class="kpi-body">
+            <strong id="kpi-ghosts-count" class="kpi-value">5</strong>
+            <span id="kpi-ghosts-status" class="badge badge-ghost">Action Required</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Stale File Anchors</span>
+            <svg class="kpi-icon kpi-icon-amber" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+          </div>
+          <div class="kpi-body">
+            <strong id="kpi-stale-count" class="kpi-value">2</strong>
+            <span id="kpi-stale-status" class="badge badge-stale">Drift Detected</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Handoff Token Budget</span>
+            <span id="kpi-budget-ratio" class="mono-stat">0 / 8k</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="kpi-budget-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <p id="kpi-budget-sub" class="kpi-sub">0% allocated · PreCompact ready</p>
+        </article>
+      </section>
+
+      <!-- TAB 1: Memory Graph Explorer -->
+      <section
+        id="panel-graph"
+        class="view-panel"
+        role="tabpanel"
+        aria-labelledby="tab-graph"
+        data-view-panel="graph"
+      >
+        <div class="filter-bar">
+          <div class="filter-group">
+            <span class="filter-caption">Provider:</span>
+            <div id="provider-filter-group" class="pill-group" role="group" aria-label="Provider Filter">
+              <button type="button" class="pill-btn is-active" data-provider="all">All</button>
+              <button type="button" class="pill-btn" data-provider="chatgpt">ChatGPT</button>
+              <button type="button" class="pill-btn" data-provider="claude">Claude</button>
+              <button type="button" class="pill-btn" data-provider="gemini">Gemini</button>
+              <button type="button" class="pill-btn" data-provider="grok">Grok</button>
+              <button type="button" class="pill-btn" data-provider="claude_code">Claude Code</button>
+            </div>
+          </div>
+
+          <div class="filter-group filter-group-right">
+            <div id="scope-filter-group" class="pill-group" role="group" aria-label="Scope Filter">
+              <button type="button" class="pill-btn is-active" data-scope="all">All</button>
+              <button type="button" class="pill-btn" data-scope="project">Project</button>
+              <button type="button" class="pill-btn" data-scope="global">Global</button>
+            </div>
+
+            <label class="sr-only" for="graph-freshness-filter">Filter by anchor freshness</label>
+            <select id="graph-freshness-filter" class="control-select">
+              <option value="all">All Freshness</option>
+              <option value="FRESH">Fresh Anchors</option>
+              <option value="STALE">Stale Anchors</option>
+              <option value="GHOST">Quarantined Ghosts</option>
+            </select>
+
+            <label class="sr-only" for="graph-search-input">Search memory nodes</label>
+            <input
+              id="graph-search-input"
+              class="control-input search-input"
+              type="search"
+              placeholder="Filter by ID, hash, or payload..."
+            />
+          </div>
+        </div>
+
+        <details id="local-ingest-drawer" class="ingest-drawer">
+          <summary class="ingest-summary">
+            Quick Local Ingest &amp; Scrubber — paste raw chat snippets or JSON locally in-browser
+          </summary>
+          <div class="ingest-body">
+            <div class="ingest-controls">
+              <label class="field-label">
+                <span>Source Provider</span>
+                <select id="ingest-provider-select" class="control-select">
+                  <option value="claude_code">Claude Code</option>
+                  <option value="chatgpt">ChatGPT</option>
+                  <option value="claude">Claude</option>
+                  <option value="gemini">Gemini</option>
+                  <option value="grok">Grok</option>
+                  <option value="markdown">Markdown</option>
+                  <option value="json">JSON</option>
+                </select>
+              </label>
+              <label class="field-label">
+                <span>Scope Classification</span>
+                <select id="ingest-scope-select" class="control-select">
+                  <option value="auto">Auto Classify (Global vs Project)</option>
+                  <option value="project">Force Project Scope</option>
+                  <option value="global">Force Global Scope</option>
+                </select>
+              </label>
+            </div>
+            <label class="sr-only" for="ingest-textarea">Paste raw memory text or JSON</label>
+            <textarea
+              id="ingest-textarea"
+              class="control-textarea"
+              rows="3"
+              placeholder="Paste chat notes, JSON array, constraints, or rejected paths to classify &amp; scrub locally..."
+            ></textarea>
+            <div class="ingest-actions">
+              <button type="button" id="btn-ingest-run" class="btn btn-primary">
+                Analyze &amp; Add to Graph
+              </button>
+              <button type="button" id="btn-ingest-sample" class="btn btn-secondary">
+                Load Sample Snippet
+              </button>
+              <span id="ingest-feedback" class="muted-note"></span>
+            </div>
+          </div>
+        </details>
+
+        <div class="graph-split">
+          <div class="graph-list-col">
+            <div id="graph-cards-list" class="node-list" aria-label="Memory Nodes"></div>
+            <div id="graph-empty-state" class="empty-card" hidden>
+              No memory nodes match the active provider, scope, or search filters.
+            </div>
+          </div>
+
+          <aside id="inspector-panel" class="panel inspector-panel" aria-label="Detail Inspector">
+            <div class="panel-header">
+              <h2 class="panel-title">Detail Inspector</h2>
+              <span id="inspector-node-id" class="mono-chip">mem_9f2a8b1c</span>
+            </div>
+
+            <div class="inspector-meta-grid">
+              <div class="meta-tile">
+                <span class="meta-label">Provider</span>
+                <strong id="inspector-provider" class="meta-value">Claude Code</strong>
+              </div>
+              <div class="meta-tile">
+                <span class="meta-label">Model / Type</span>
+                <strong id="inspector-model" class="meta-value">claude-3-7-sonnet</strong>
+              </div>
+              <div class="meta-tile">
+                <span class="meta-label">Scope</span>
+                <strong id="inspector-scope" class="meta-value meta-accent">Project</strong>
+              </div>
+            </div>
+
+            <div class="inspector-section">
+              <h3 class="section-label">MEMORY PAYLOAD</h3>
+              <div id="inspector-payload" class="code-box"></div>
+            </div>
+
+            <div class="inspector-section">
+              <h3 class="section-label">RATIONALE &amp; CONTEXT</h3>
+              <div id="inspector-rationale" class="rationale-box"></div>
+            </div>
+
+            <div class="inspector-section">
+              <h3 class="section-label">TEMPORAL LINEAGE</h3>
+              <div id="inspector-lineage" class="lineage-list"></div>
+            </div>
+
+            <div class="inspector-section">
+              <div class="section-head-inline">
+                <h3 class="section-label">FILE-ANCHOR VERIFICATION</h3>
+                <span id="inspector-anchor-badge" class="badge badge-fresh">Fresh</span>
+              </div>
+              <div id="inspector-anchor-card" class="anchor-box"></div>
+            </div>
+
+            <div class="inspector-actions">
+              <button type="button" id="btn-verify-anchor" class="btn btn-primary">
+                Verify Anchor
+              </button>
+              <button type="button" id="btn-quarantine-node" class="btn btn-danger">
+                Quarantine Ghost
+              </button>
+              <button type="button" id="btn-add-to-handoff" class="btn btn-secondary">
+                Add to Handoff
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 2: Ghost-Memory Quarantine -->
+      <section
+        id="panel-ghosts"
+        class="view-panel"
+        role="tabpanel"
+        aria-labelledby="tab-ghosts"
+        data-view-panel="ghosts"
+        hidden
+      >
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label class="sr-only" for="ghost-severity-filter">Severity filter</label>
+            <select id="ghost-severity-filter" class="control-select">
+              <option value="all">All Severities</option>
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+            </select>
+
+            <label class="sr-only" for="ghost-category-filter">Finding type filter</label>
+            <select id="ghost-category-filter" class="control-select">
+              <option value="all">All Finding Types</option>
+              <option value="secret_leak">Secret Leak</option>
+              <option value="pii">PII Leak</option>
+              <option value="deleted_thread_ghost">Deleted Thread Ghost</option>
+              <option value="key_material">Key Material</option>
+            </select>
+
+            <label class="sr-only" for="ghost-state-filter">Quarantine status filter</label>
+            <select id="ghost-state-filter" class="control-select">
+              <option value="all">All States</option>
+              <option value="quarantined">Quarantined Only</option>
+              <option value="approved">Approved Only</option>
+            </select>
+          </div>
+
+          <div class="filter-group filter-group-right">
+            <label class="sr-only" for="ghost-search-input">Search audit findings</label>
+            <input
+              id="ghost-search-input"
+              class="control-input search-input"
+              type="search"
+              placeholder="Search rule, provider, or redacted excerpt..."
+            />
+            <button type="button" id="btn-scrub-all-ghosts" class="btn btn-danger">
+              Quarantine All Findings
+            </button>
+          </div>
+        </div>
+
+        <div id="ghost-findings-list" class="ghost-list"></div>
+        <div id="ghost-empty-state" class="empty-card" hidden>
+          No ghost-memory audit findings match the selected filters.
+        </div>
+      </section>
+
+      <!-- TAB 3: PreCompact Handoff Studio -->
+      <section
+        id="panel-handoff"
+        class="view-panel"
+        role="tabpanel"
+        aria-labelledby="tab-handoff"
+        data-view-panel="handoff"
+        hidden
+      >
+        <div class="two-col-studio">
+          <div class="panel control-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Handoff Capsule Compiler</h2>
+              <span id="handoff-capsule-id" class="mono-chip">cap_precompact</span>
+            </div>
+
+            <div class="form-stack">
+              <label class="field-label">
+                <span>Hook Lifecycle Event</span>
+                <select id="handoff-event-select" class="control-select">
+                  <option value="PreCompact">PreCompact</option>
+                  <option value="SessionStart">SessionStart</option>
+                </select>
+              </label>
+
+              <div class="budget-control">
+                <div class="budget-head">
+                  <label for="handoff-budget-range">Token Budget Limit</label>
+                  <input
+                    id="handoff-budget-number"
+                    class="control-input budget-number"
+                    type="number"
+                    min="500"
+                    max="32000"
+                    step="500"
+                    value="8000"
+                    aria-label="Numeric token budget"
+                  />
+                </div>
+                <input
+                  id="handoff-budget-range"
+                  class="budget-slider"
+                  type="range"
+                  min="500"
+                  max="32000"
+                  step="500"
+                  value="8000"
+                />
+                <div class="progress-track" aria-hidden="true">
+                  <div id="handoff-util-bar" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <p id="handoff-util-label" class="muted-note">0 / 8000 tokens (0%)</p>
+              </div>
+
+              <fieldset class="tier-fieldset">
+                <legend class="section-label">PRIORITY COMPACTION TIERS</legend>
+                <label class="check-row">
+                  <input id="tier-hard-constraints" type="checkbox" checked />
+                  <span>Tier 1 · Hard Negative Constraints</span>
+                </label>
+                <label class="check-row">
+                  <input id="tier-rejected-decisions" type="checkbox" checked />
+                  <span>Tier 2 · Rejected Decisions &amp; Failure Rationale</span>
+                </label>
+                <label class="check-row">
+                  <input id="tier-commands-ports" type="checkbox" checked />
+                  <span>Tier 3 · Active Commands, Ports &amp; File Anchors</span>
+                </label>
+                <label class="check-row">
+                  <input id="tier-accepted-decisions" type="checkbox" checked />
+                  <span>Tier 4 · Accepted Decisions &amp; Global Preferences</span>
+                </label>
+                <label class="check-row">
+                  <input id="tier-open-loops" type="checkbox" checked />
+                  <span>Tier 5 · Open Loops &amp; Pending Checks</span>
+                </label>
+              </fieldset>
+
+              <div id="handoff-stats-summary" class="manifest-box"></div>
+            </div>
+          </div>
+
+          <div class="panel preview-panel">
+            <div class="panel-header">
+              <div class="pill-group" role="group" aria-label="Capsule Output Format">
+                <button type="button" id="handoff-fmt-md" class="pill-btn is-active">
+                  Markdown Capsule
+                </button>
+                <button type="button" id="handoff-fmt-json" class="pill-btn">
+                  Structured JSON
+                </button>
+              </div>
+              <div class="preview-actions">
+                <button type="button" id="btn-copy-handoff" class="btn btn-secondary">
+                  Copy Capsule
+                </button>
+                <button type="button" id="btn-download-handoff" class="btn btn-primary">
+                  Download Capsule
+                </button>
+              </div>
+            </div>
+            <pre id="handoff-preview-pre" class="code-preview"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Cross-Chat Migration Mapper -->
+      <section
+        id="panel-migrate"
+        class="view-panel"
+        role="tabpanel"
+        aria-labelledby="tab-migrate"
+        data-view-panel="migrate"
+        hidden
+      >
+        <div class="two-col-studio">
+          <div class="panel control-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Cross-Chat Migration Mapper</h2>
+              <span class="mono-chip">Portable Export</span>
+            </div>
+
+            <div class="form-stack">
+              <label class="field-label">
+                <span>Source AI Memory Provider</span>
+                <select id="migrate-source-select" class="control-select">
+                  <option value="all">All Indexed Providers</option>
+                  <option value="chatgpt">ChatGPT</option>
+                  <option value="claude">Claude</option>
+                  <option value="gemini">Gemini</option>
+                  <option value="grok">Grok</option>
+                  <option value="claude_code">Claude Code</option>
+                </select>
+              </label>
+
+              <label class="field-label">
+                <span>Target AI Assistant Format</span>
+                <select id="migrate-target-select" class="control-select">
+                  <option value="claude">Claude (XML Memory Context)</option>
+                  <option value="chatgpt">ChatGPT (Custom Instructions Pack)</option>
+                  <option value="gemini">Gemini (Saved Info &amp; Grounding)</option>
+                  <option value="grok">Grok (Portable Persona Directives)</option>
+                  <option value="claude_code">Claude Code (CLAUDE.md Block)</option>
+                  <option value="markdown">Portable Markdown Document</option>
+                </select>
+              </label>
+
+              <label class="field-label">
+                <span>Memory Scope Filter</span>
+                <select id="migrate-scope-select" class="control-select">
+                  <option value="all">All Scopes (Global + Project)</option>
+                  <option value="global">Global Only (Cross-Project Preferences)</option>
+                  <option value="project">Project-Scoped Only</option>
+                </select>
+              </label>
+
+              <fieldset class="tier-fieldset">
+                <legend class="section-label">SAFETY &amp; HYGIENE GUARDRAILS</legend>
+                <label class="check-row">
+                  <input id="migrate-scrub-toggle" type="checkbox" checked />
+                  <span>Enforce Ghost-Memory Scrubber (block quarantined leaks)</span>
+                </label>
+                <label class="check-row">
+                  <input id="migrate-exclude-stale" type="checkbox" />
+                  <span>Exclude Stale / Missing File-Anchored Memories</span>
+                </label>
+              </fieldset>
+
+              <div id="migrate-manifest-summary" class="manifest-box"></div>
+            </div>
+          </div>
+
+          <div class="panel preview-panel">
+            <div class="panel-header">
+              <div class="pill-group" role="group" aria-label="Migration Output Format">
+                <button type="button" id="migrate-fmt-text" class="pill-btn is-active">
+                  Target Prompt Packet
+                </button>
+                <button type="button" id="migrate-fmt-json" class="pill-btn">
+                  Portable JSON Bundle
+                </button>
+              </div>
+              <div class="preview-actions">
+                <button type="button" id="btn-copy-migrate" class="btn btn-secondary">
+                  Copy Packet
+                </button>
+                <button type="button" id="btn-download-migrate" class="btn btn-primary">
+                  Download Packet
+                </button>
+              </div>
+            </div>
+            <pre id="migrate-preview-pre" class="code-preview"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

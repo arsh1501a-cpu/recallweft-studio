@@ -1,0 +1,13 @@
+{
+  "name": "recallweft-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Portable AI Memory Graph, Ghost-Memory Auditor & Compaction Handoff Workbench",
+  "scripts": {
+    "build:ui": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --test tests_js/memory_engine.test.mjs tests_js/ui_contract.test.mjs"
+  }
+}

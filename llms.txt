@@ -1,0 +1,27 @@
+# recallweft-studio
+
+> RecallWeft Studio — Portable AI Memory Graph, Ghost-Memory Auditor & Compaction Handoff Suite
+
+## Overview
+
+- Slug: `recallweft-studio`
+- Stack: Python 3.11+ (stdlib-only core, SQLite WAL + FTS5), TypeScript / HTML / CSS UI (`recallweft/web_ui/`), Node ESM plugin launcher & tests
+- Primary Documentation: [README.md](README.md)
+- License: [LICENSE](LICENSE)
+
+## Quickstart & Interfaces
+
+- CLI (`recallweft`): `ingest`, `audit`, `graph`, `staleness`, `handoff`, `migrate`, `serve-ui`, `mcp`, `demo-bundle`
+- MCP Stdio Server (`.mcp.json` -> `recallweft.mcp_server`): `recallweft_ingest`, `recallweft_audit_ghosts`, `recallweft_search_graph`, `recallweft_check_staleness`, `recallweft_compile_handoff`, `recallweft_export_migration`
+- Claude Code Plugin: [.claude-plugin/plugin.json](.claude-plugin/plugin.json), [hooks/hooks.json](hooks/hooks.json) (`PreCompact`, `SessionStart`), `commands/*.md`
+- Generic Portable Skill: [skills/recallweft-memory/SKILL.md](skills/recallweft-memory/SKILL.md)
+- Cloud Companions: [cloud/colab_kaggle_runner.ipynb](cloud/colab_kaggle_runner.ipynb), [cloud/zerogpu_app.py](cloud/zerogpu_app.py)
+
+## Supported Providers & Outputs
+
+- Inputs: ChatGPT (`conversations.json`, memory text), Claude (JSON/Markdown), Gemini (Takeout JSON/zip), Grok (JSON/Markdown), Claude Code (`.jsonl`)
+- Outputs: Scoped SQLite WAL/FTS5 graph, Ghost-Memory quarantine report, SHA-256 file-anchor staleness matrix, token-budgeted PreCompact handoffs, redacted migration packets
+
+## Limitations
+
+- `recallweft-studio` can make mistakes and is provided AS IS without warranty under [LICENSE](LICENSE). Always review redacted exports and handoff capsules before relying on them in production.
